@@ -1,0 +1,40 @@
+{
+  "todos": [
+    {
+      "name": "Сделать сортировку списка задач",
+      "description": "",
+      "completed": true,
+      "creationDate": "2026-11-26T20:27:07.432Z",
+      "id": "weTnO6Qj-w8"
+    },
+    {
+      "name": "Сделать переключение на темную тему",
+      "description": "",
+      "completed": false,
+      "creationDate": "2026-11-26T20:27:23.791Z",
+      "id": "XQm0XSN9ooE"
+    },
+    {
+      "name": "Проснуться утром",
+      "description": "сісі",
+      "completed": true,
+      "creationDate": "2026-11-26T20:27:41.530Z",
+      "id": "ZfLLb8ulsRM"
+    },
+    {
+      "name": "Лечь спать",
+      "description": "",
+      "completed": true,
+      "creationDate": "2026-11-26T20:27:51.631Z",
+      "id": "TMrCsYGXfLo"
+    },
+    {
+      "name": "Переделать на react-query",
+      "description": "",
+      "completed": false,
+      "creationDate": "2026-11-27T15:05:21.641Z",
+      "id": "WlFUy6E0jUc"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

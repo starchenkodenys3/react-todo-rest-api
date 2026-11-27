@@ -1,0 +1,71 @@
+/* Базовый элемент списка */
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: var(--color-hover-surface);
+  }
+
+  /* Чекбокс не должен сжиматься при длинном тексте */
+  input[type='checkbox'] {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+}
+
+/* Чередующаяся подсветка (зебра) для нечетных элементов */
+.highlighted {
+  composes: item;
+  /* наследует все стили от .item в CSS Modules */
+  background-color: var(--color-surface-alt);
+}
+
+/* Центральная часть: название сверху, дата снизу */
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  /* занимает всё свободное пространство между чекбоксом и кнопками */
+  min-width: 0;
+  /* защищает верстку от расползания при очень длинных словах */
+  gap: 4px;
+}
+
+/* Текст задачи */
+.title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+/* Зачеркнутый текст для выполненной задачи */
+.completedText {
+  composes: title;
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+/* Дата создания под названием */
+.date {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* Контейнер для кнопок Edit и Delete справа */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  /* кнопки не сжимаются */
+}
