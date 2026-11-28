@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import styles from './PageCard.module.scss';
+
 const HomePage = () => {
     return (
         <div className={styles.centered}>

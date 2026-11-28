@@ -3,13 +3,11 @@ import FilterBar from './components/FilterBar/FilterBar';
 import TodoItem from './components/TodoItem/TodoItem';
 import Button from '../components/Button/Button';
 import TodoForm from './components/TodoForm/TodoForm';
-import { useTheme } from '../hooks/useTheme';
 import { sortTodos } from './utils/sortTodos';
 import { getTodos, createTodo, deleteTodo, clearAllTodos, updateTodo } from './api/todoApi';
 import styles from './ToDoComponent.module.scss';
 
 const ToDoComponent = () => { 
-    const { theme, toggleTheme } = useTheme();  // тема
 
     const [todos, setTodos] = useState([]);
 
@@ -207,12 +205,6 @@ const ToDoComponent = () => {
             {/* переключатель темы */}
             <div className={styles.header}>
                 <h1 className={styles.appTitle}>My Tasks</h1>
-                <Button
-                    className={styles.themeButton}
-                    type="button"
-                    text={theme === 'light' ? '🌙 Dark' : '☀️ Light'}
-                    onClick={toggleTheme}
-                />
             </div>
 
             {/* область фильтра */}
