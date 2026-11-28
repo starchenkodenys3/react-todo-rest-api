@@ -6,6 +6,12 @@ export const getTodos = async () => {
     return response.data;
 };
 
+// получение задачи по id
+export const getTodoById = async (id) => {
+    const response = await axiosInstance.get(`todos/${id}`);
+    return response.data;
+};
+
 // создание новой задачи (POST /todos)
 export const createTodo = async (todoData) => {
     const response = await axiosInstance.post('todos', todoData);

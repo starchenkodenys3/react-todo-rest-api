@@ -10,7 +10,7 @@ import styles from './TodoForm.module.scss';
 const MIN_LEN = 3;
 const MAX_LEN = 100;
 
-const ToDoForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => { 
+const TodoForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => { 
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [completed, setCompleted] = useState(false);
@@ -46,7 +46,7 @@ const ToDoForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
             return;
         }
 
-        // передаем данные наверх в ToDoComponent
+        // передаем данные наверх
         onSubmit({
             name: trimName,
             description: description.trim(),
@@ -109,4 +109,4 @@ const ToDoForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
     );
 }
 
-export default ToDoForm;
+export default TodoForm;

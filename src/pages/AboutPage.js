@@ -12,6 +12,9 @@ const AboutPage = () => {
                 <li>Debounced search & multi-criteria sorting</li>
                 <li>Light & Dark theme persistence</li>
             </ul>
+            <p className={ styles.subtitle}>
+             <br />Author: Denys Starchenko
+            </p>
         </div>
   );
 };

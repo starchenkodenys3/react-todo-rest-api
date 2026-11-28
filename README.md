@@ -1,19 +1,24 @@
-# 📝 React Todo App (REST API)
+# 📝 React Todo App (REST API & Routing)
 
-A modern, modular Single Page Application (SPA) for task management built with **React**, featuring **REST API** integration, debounced live search, multi-criteria sorting, and Light/Dark theme support.
+A modern, multi-page Single Page Application (SPA) for task management built with **React** and **React Router**, featuring **REST API** integration, debounced live search, multi-criteria sorting, and Light/Dark theme support.
 
 ---
 
 ## ✨ Features
 
+- **Multi-Page Navigation (`React Router v7`):**
+  - `/` — Welcome home page with quick navigation.
+  - `/tasks` — Main task dashboard with filtering, sorting, and bulk actions.
+  - `/tasks/new` & `/tasks/:id/edit` — Dedicated routes for creating and editing tasks with URL parameter handling (`useParams`) and programmatic navigation (`useNavigate`).
+  - `/about` — Project overview and tech stack details.
 - **Full CRUD via REST API:** Create, read, update, toggle completion status, and delete tasks asynchronously using **Axios**.
 - **Optimistic UI Updates:** Instant checkbox toggling with automatic state rollback in case of network errors.
 - **Reusable Form (`TodoForm`):** A single controlled form component handling both task creation and editing with input validation and pre-filled fields.
 - **Filtering & Live Search (`FilterBar`):**
   - Filter by status: _All_, _Active_, _Completed_.
-  - Case-insensitive live search powered by `lodash/debounce` (250ms delay) with proper timer cleanup on unmount.
+  - Case-insensitive live search powered by `lodash/debounce` (250ms delay) with timer cleanup on unmount.
 - **Multi-Criteria Sorting:** Sort tasks by creation date (Newest / Oldest) or alphabetically by name (A–Z / Z–A) without mutating React state.
-- **Light & Dark Theme (`useTheme`):** Automatically detects the OS color scheme on first visit, toggles themes seamlessly via CSS Custom Properties, and persists user preference in `localStorage`.
+- **Light & Dark Theme (`useTheme`):** Automatically detects the OS color scheme on first visit, toggles themes seamlessly across the entire layout via CSS Custom Properties, and persists user preference in `localStorage`.
 - **Request Guards:** Prevents duplicate API calls by disabling inputs and action buttons while network requests are in flight (`isSubmitting`, `deletingId`, `isClearing`).
 
 ---
@@ -21,10 +26,11 @@ A modern, modular Single Page Application (SPA) for task management built with *
 ## 🛠 Tech Stack
 
 - **Frontend:** React (Hooks: `useState`, `useEffect`, `useMemo`, custom hooks)
+- **Routing:** React Router v7 (`BrowserRouter`, `Routes`, `Route`, `NavLink`, `Outlet`, `useParams`, `useNavigate`)
 - **HTTP Client:** Axios (configured `axiosInstance` with `.env` support)
 - **Styling:** SCSS Modules (`.module.scss`) + Native CSS Variables (`variables.css`)
 - **Utilities:** `lodash/debounce`, `Intl.DateTimeFormat`
-- **Build Tool:** Create React App (`react-scripts`)
+- **Build & Deployment:** Create React App (`react-scripts`), Vercel
 
 ---
 
@@ -38,6 +44,15 @@ src/
 │   └── Button/
 ├── hooks/                   # Shared custom React hooks
 │   └── useTheme.js
+├── layouts/                 # Shared page layouts & navigation bar
+│   ├── MainLayout.jsx
+│   └── MainLayout.module.scss
+├── pages/                   # Route-level page components
+│   ├── HomePage.jsx
+│   ├── TasksPage.jsx
+│   ├── TaskFormPage.jsx
+│   ├── AboutPage.jsx
+│   └── PageCard.module.scss
 ├── styles/                  # Global CSS variables for Light & Dark themes
 │   └── variables.css
 ├── todo/                    # Todo feature module
@@ -46,8 +61,8 @@ src/
 │   ├── utils/               # Date formatting and sorting helpers
 │   ├── ToDoComponent.jsx
 │   └── ToDoComponent.module.scss
-├── App.js
-└── index.js
+├── App.js                   # Route definitions
+└── index.js                 # App entry point with BrowserRouter
 ```
 
 ---
@@ -70,17 +85,17 @@ Create a `.env` file in the root directory (next to `package.json`) and specify 
 REACT_APP_API_URL=http://localhost:3030/
 ```
 
-### 3. Start your REST API backend (e.g., `json-server`)
+### 3. Start your REST API backend (e.g., `json-server` or `MockAPI.io`)
 
 Make sure your API server is running and serves `/todos` with objects matching the following schema:
 
 ```json
 {
   "id": "1",
-  "name": "Learn React Hooks",
-  "description": "Practice custom hooks and state optimization",
+  "name": "Learn React Router",
+  "description": "Implement nested routes and dynamic parameters",
   "completed": false,
-  "creationDate": "2026-11-28T10:00:00.000Z"
+  "creationDate": "2026-11-28T19:00:00.000Z"
 }
 ```
 
