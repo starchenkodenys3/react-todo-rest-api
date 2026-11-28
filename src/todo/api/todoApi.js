@@ -14,7 +14,7 @@ export const createTodo = async (todoData) => {
 
 // обновление задачи (PATCH /todos) 
 export const updateTodo = async (id, updates) => { 
-    const response = await axiosInstance.patch(`todos/${id}`, updates);
+    const response = await axiosInstance.put(`todos/${id}`, updates);
     return response.data; 
 }
 

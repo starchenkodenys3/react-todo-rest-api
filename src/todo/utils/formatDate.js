@@ -1,7 +1,12 @@
-export const formatDate = (isoString) => {
-  if (!isoString) return ''; // защита на случай старых задач без даты
+export const formatDate = (dateValue) => {
+  if (!dateValue) return '';
 
-  const date = new Date(isoString);
+  // Если сервер прислал Unix timestamp в секундах (как MockAPI), переводим в миллисекунды
+  const timestamp = typeof dateValue === 'number' && dateValue < 1e11 
+    ? dateValue * 1000 
+    : dateValue;
+
+  const date = new Date(timestamp);
 
   return new Intl.DateTimeFormat('ru-RU', {
     day: '2-digit',
