@@ -1,0 +1,19 @@
+npm install sass  
+npm i classnames  
+????npm i styled-components@latest
+npm i lodash -f
+
+npm i react-use    for Hoocks
+
+npm install axios
+json-server 
+npm install json-server
+npx json-server db.json --port 3030
+или в package.json написать
+{
+  "scripts": {
+    "server": "json-server db.json --port 3030"
+  }
+}
+
+npm i react-query

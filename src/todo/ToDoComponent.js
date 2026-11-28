@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
-import FilterBar from './FilterBar';
-import ToDoListComponent from './ToDoListComponent';
-import ButtonComponent from './ButtonComponent';
-import TodoForm from './TodoForm';
+import FilterBar from './components/FilterBar/FilterBar';
+import TodoItem from './components/TodoItem/TodoItem';
+import Button from '../components/Button/Button';
+import TodoForm from './components/TodoForm/TodoForm';
+import { useTheme } from '../hooks/useTheme';
 import { sortTodos } from './utils/sortTodos';
 import { getTodos, createTodo, deleteTodo, clearAllTodos, updateTodo } from './api/todoApi';
 import styles from './ToDoComponent.module.scss';
 
 const ToDoComponent = () => { 
+    const { theme, toggleTheme } = useTheme();  // тема
+
     const [todos, setTodos] = useState([]);
 
     const [filter, setFilter] = useState('all');
@@ -201,6 +204,17 @@ const ToDoComponent = () => {
 
     return (
         <div className={styles.container}> 
+            {/* переключатель темы */}
+            <div className={styles.header}>
+                <h1 className={styles.appTitle}>My Tasks</h1>
+                <Button
+                    className={styles.themeButton}
+                    type="button"
+                    text={theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+                    onClick={toggleTheme}
+                />
+            </div>
+
             {/* область фильтра */}
             <FilterBar filter={filter}
                 onFilterChange={setFilter}
@@ -220,7 +234,7 @@ const ToDoComponent = () => {
                     isSubmitting={isSubmitting}
                 />
             ) : (
-                    <ButtonComponent className={styles.addNewButton}
+                    <Button className={styles.addNewButton}
                     type="button"
                     text="Add new"
                     onClick={handleOpenCreateForm}
@@ -237,21 +251,21 @@ const ToDoComponent = () => {
                 <ul className={styles.list}>
                     {(sortedTodos.length > 0) ? (
                         sortedTodos.map((item, index) => (
-                        <ToDoListComponent key={item.id} item={item}
+                        <TodoItem key={item.id} item={item}
                             onChangeComplete={setCompleted}
                             isHighlited={index % 2 !== 0}>
-                                <ButtonComponent className={styles.editButton}
+                                <Button className={styles.editButton}
                                     text="✏️"
                                     onClick={() => handleOpenEditForm(item)}
                                     title="Edit"
                                 />
-                                <ButtonComponent className={styles.deleteButton}
+                                <Button className={styles.deleteButton}
                                     text="🗑️"
                                     disabled={deletingId === item.id}
                                     onClick={() => onDeleteHandler(item.id)}
                                     title="Delete"
                                 />
-                        </ToDoListComponent>
+                        </TodoItem>
                         ))
                     ) : (
                        <li className={styles.empty}>
@@ -262,7 +276,7 @@ const ToDoComponent = () => {
                 </ul>
                 )}
             {/* кнопка очистки */}
-            <ButtonComponent className={styles.button}
+            <Button className={styles.button}
                 onClick={onClearList}
                 text={isClearing?"Clearing...":"Clear list"}
                 disabled={isClearing || todos.length === 0}

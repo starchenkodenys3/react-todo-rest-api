@@ -1,27 +1,5 @@
-:root {
-  --color-surface: #ffffff;
-  /* основной фон карточек и инпутов */
-  --color-surface-alt: #f4f6f8;
-  /* фон зебры и карточки формы */
-  --color-border: #e0e0e0;
-  /* цвет рамок и разделителей */
-  --color-primary: #4a90e2;
-  --color-primary-hover: #357abd;
-  /* акцентный синий (кнопка Save, фокус) */
-  --color-danger: #e53935;
-  /* цвет ошибок */
-  --color-text: #222222;
-  --color-text-middle: #555555;
-  /* основной текст */
-  --color-text-muted: #777777;
-  /* второстепенный текст (дата) */
-  --color-hover-surface: #d0ebfa;
-  --color-disabled: #eeeeee;
-  --color-button-border: #cccccc;
-}
-
 .App {
-  text-align: center;
+  text-align: left;
 }
 
 .App-logo {

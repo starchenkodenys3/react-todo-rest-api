@@ -4,7 +4,7 @@
 // onCancel() — функция закрытия формы (кнопка «Отмена»).
 // isSubmitting — флаг блокировки кнопок на время запроса к серверу.
 import { useState, useEffect } from 'react';
-import ButtonComponent from './ButtonComponent';
+import Button from '../../../components/Button/Button';
 import styles from './TodoForm.module.scss';
 
 const MIN_LEN = 3;
@@ -28,6 +28,7 @@ const ToDoForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
             setDescription('');
             setCompleted(false);
         }
+        setError('');
     }, [initialData]);
 
     // нажатие ок 
@@ -57,7 +58,7 @@ const ToDoForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
         <form className={styles.formCard} onSubmit={handleSubmit}>
             <h3>{initialData ? "Edit todo" : "New todo"}</h3>
             {/* наименование задачи */}
-            <div className="fieldGroup">
+            <div className={styles.fieldGroup}>
                 <input className={error ? styles.inputError : styles.input} 
                     type="text"
                     value={name}
@@ -72,7 +73,7 @@ const ToDoForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
             </div>
 
             {/* описание */}
-            <div>
+            <div className={styles.fieldGroup}>
                 <textarea className={styles.textarea}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -92,13 +93,13 @@ const ToDoForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
             </label>
 
             <div className={styles.buttonGroup}>
-                <ButtonComponent className={styles.cancelButton}
+                <Button className={styles.cancelButton}
                     type="button"
                     text="Cancel"
                     onClick={onCancel}
                     disabled={isSubmitting}
                 />
-                <ButtonComponent className={styles.saveButton}
+                <Button className={styles.saveButton}
                     type="submit"
                     text={isSubmitting ? 'Saving...' : 'Save'}
                     disabled={isSubmitting}

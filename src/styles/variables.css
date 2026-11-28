@@ -1,0 +1,46 @@
+:root {
+    --color-bg-page: #f0f2f5;
+    /* фон всей страницы */
+    --color-surface: #ffffff;
+    /* фон карточек и инпутов */
+    --color-surface-alt: #f4f6f8;
+    /* фон зебры и карточки формы */
+    --color-hover-surface: #f9fafb;
+    /* подсветка строки при наведении */
+    --color-disabled: #eeeeee;
+    /* фон заблокированных полей */
+    --color-border: #e0e0e0;
+    /* цвет рамок и разделителей */
+    --color-primary: #4a90e2;
+    /* акцентный синий */
+    --color-primary-hover: #357abd;
+    /* акцентный синий при наведении */
+    --color-danger: #e53935;
+    /* цвет ошибок */
+    --color-text: #222222;
+    /* основной текст */
+    --color-text-muted: #777777;
+    /* второстепенный текст */
+}
+
+[data-theme='dark'] {
+    --color-bg-page: #121212;
+    --color-surface: #1e1e1e;
+    --color-surface-alt: #2a2a2a;
+    --color-hover-surface: #252525;
+    --color-disabled: #2c2c2c;
+    --color-border: #383838;
+    --color-primary: #5c9ce6;
+    --color-primary-hover: #4686d1;
+    --color-danger: #ef5350;
+    --color-text: #f1f1f1;
+    --color-text-muted: #a0a0a0;
+}
+
+body {
+    margin: 0;
+    background-color: var(--color-bg-page);
+    color: var(--color-text);
+    font-family: system-ui, -apple-system, sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}

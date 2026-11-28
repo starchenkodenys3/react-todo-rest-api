@@ -1,70 +1,93 @@
-# Getting Started with Create React App
+# 📝 React Todo App (REST API)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern, modular Single Page Application (SPA) for task management built with **React**, featuring **REST API** integration, debounced live search, multi-criteria sorting, and Light/Dark theme support.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## ✨ Features
 
-### `npm start`
+- **Full CRUD via REST API:** Create, read, update, toggle completion status, and delete tasks asynchronously using **Axios**.
+- **Optimistic UI Updates:** Instant checkbox toggling with automatic state rollback in case of network errors.
+- **Reusable Form (`TodoForm`):** A single controlled form component handling both task creation and editing with input validation and pre-filled fields.
+- **Filtering & Live Search (`FilterBar`):**
+  - Filter by status: _All_, _Active_, _Completed_.
+  - Case-insensitive live search powered by `lodash/debounce` (250ms delay) with proper timer cleanup on unmount.
+- **Multi-Criteria Sorting:** Sort tasks by creation date (Newest / Oldest) or alphabetically by name (A–Z / Z–A) without mutating React state.
+- **Light & Dark Theme (`useTheme`):** Automatically detects the OS color scheme on first visit, toggles themes seamlessly via CSS Custom Properties, and persists user preference in `localStorage`.
+- **Request Guards:** Prevents duplicate API calls by disabling inputs and action buttons while network requests are in flight (`isSubmitting`, `deletingId`, `isClearing`).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 🛠 Tech Stack
 
-### `npm test`
+- **Frontend:** React (Hooks: `useState`, `useEffect`, `useMemo`, custom hooks)
+- **HTTP Client:** Axios (configured `axiosInstance` with `.env` support)
+- **Styling:** SCSS Modules (`.module.scss`) + Native CSS Variables (`variables.css`)
+- **Utilities:** `lodash/debounce`, `Intl.DateTimeFormat`
+- **Build Tool:** Create React App (`react-scripts`)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## 📁 Project Structure
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```text
+src/
+├── api/                     # Base Axios configuration (baseURL, timeout, headers)
+│   └── axiosInstance.js
+├── components/              # Reusable UI primitives
+│   └── Button/
+├── hooks/                   # Shared custom React hooks
+│   └── useTheme.js
+├── styles/                  # Global CSS variables for Light & Dark themes
+│   └── variables.css
+├── todo/                    # Todo feature module
+│   ├── api/                 # API service methods for /todos endpoints
+│   ├── components/          # FilterBar, TodoForm, TodoItem
+│   ├── utils/               # Date formatting and sorting helpers
+│   ├── ToDoComponent.jsx
+│   └── ToDoComponent.module.scss
+├── App.js
+└── index.js
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🚀 Getting Started
 
-### `npm run eject`
+### 1. Clone the repository & install dependencies
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+git clone <your-repository-url>
+cd <project-folder>
+npm install
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 2. Configure environment variables
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Create a `.env` file in the root directory (next to `package.json`) and specify your REST API base URL (see `.env.example`):
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```env
+REACT_APP_API_URL=http://localhost:3030/
+```
 
-## Learn More
+### 3. Start your REST API backend (e.g., `json-server`)
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Make sure your API server is running and serves `/todos` with objects matching the following schema:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```json
+{
+  "id": "1",
+  "name": "Learn React Hooks",
+  "description": "Practice custom hooks and state optimization",
+  "completed": false,
+  "creationDate": "2026-11-28T10:00:00.000Z"
+}
+```
 
-### Code Splitting
+### 4. Run the development server
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```bash
+npm start
+```
 
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Open [http://localhost:3000](http://localhost:3000) in your browser to view the app.

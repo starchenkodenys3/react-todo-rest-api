@@ -10,7 +10,7 @@
     {
       "name": "Сделать переключение на темную тему",
       "description": "",
-      "completed": false,
+      "completed": true,
       "creationDate": "2026-11-26T20:27:23.791Z",
       "id": "XQm0XSN9ooE"
     },
@@ -34,6 +34,13 @@
       "completed": false,
       "creationDate": "2026-11-27T15:05:21.641Z",
       "id": "WlFUy6E0jUc"
+    },
+    {
+      "name": "Переключение темы переделать на hook",
+      "description": "",
+      "completed": false,
+      "creationDate": "2026-11-27T17:45:44.103Z",
+      "id": "a8KXLokGyjg"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

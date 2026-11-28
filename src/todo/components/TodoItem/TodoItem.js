@@ -1,7 +1,7 @@
-import { formatDate } from './utils/formatDate';
-import styles from './ToDoListComponent.module.scss';
+import { formatDate } from '../../utils/formatDate';
+import styles from './TodoItem.module.scss';
 
-const ToDoListComponent = ({item, onChangeComplete, isHighlited, children}) => { 
+const TodoItem = ({item, onChangeComplete, isHighlited, children}) => { 
 
     return (
         <li className={isHighlited ? styles.highlighted : styles.item}>
@@ -13,7 +13,7 @@ const ToDoListComponent = ({item, onChangeComplete, isHighlited, children}) => {
             />
 
             <div className={styles.content}>
-                <span className={item.completed ? styles.completedText : ''}>
+                <span className={item.completed ? styles.completedText : styles.title}>
                     {item.name}
                 </span>
                 {/* Выводим отформатированную дату, если она есть */}
@@ -28,4 +28,4 @@ const ToDoListComponent = ({item, onChangeComplete, isHighlited, children}) => {
     );
 }
 
-export default ToDoListComponent;
+export default TodoItem;
