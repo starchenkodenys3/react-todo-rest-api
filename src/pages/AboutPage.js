@@ -1,11 +1,13 @@
+import styles from './PageCard.module.scss';
+
 const AboutPage = () => { 
     return (
-        <div style={{ maxWidth: '560px', margin: '0 auto', padding: '20px' }}>
-            <h2>About This App</h2>
-            <p>
-            This application was built with React, React Router, Axios, and SCSS Modules.
+        <div className={styles.card}>
+            <h2 className={styles.title}> About This App</h2>
+            <p className={ styles.subtitle}>
+             A modular task management application built with React, React Router, Axios, and SCSS Modules.
             </p>
-            <ul>
+            <ul className={styles.featureList}>
                 <li>Full CRUD operations with REST API</li>
                 <li>Debounced search & multi-criteria sorting</li>
                 <li>Light & Dark theme persistence</li>

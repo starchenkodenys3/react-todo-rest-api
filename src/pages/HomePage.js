@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-
+import styles from './PageCard.module.scss';
 const HomePage = () => {
     return (
-        <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-            <h1>Welcome to Task Manager! 📝</h1>
-            <p>Organize your daily workflow, track progress, and stay productive.</p>
-            <Link to="/tasks">Go to My Tasks →</Link>
+        <div className={styles.centered}>
+            <h1 className={ styles.title}>Welcome to Task Manager! 📝</h1>
+            <p className={ styles.subtitle}>Organize your daily workflow, track progress, and stay productive.</p>
+            <Link to="/tasks" className={ styles.ctaButton}>Go to My Tasks →</Link>
         </div>
     );
 
