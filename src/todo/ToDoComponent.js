@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import FilterBar from './components/FilterBar/FilterBar';
 import TodoItem from './components/TodoItem/TodoItem';
 import Button from '../components/Button/Button';
@@ -10,21 +10,16 @@ import styles from './ToDoComponent.module.scss';
 
 const ToDoComponent = () => {  
     const queryClient = useQueryClient();  
-    const [filter, setFilter] = useState('all');
+    const navigate = useNavigate();
 
+    // фильтр 
+    const [filter, setFilter] = useState('all');
     //для живого поиска 
     const [searchQuery, setSearchQuery] = useState('');
     // для сортировки
     const [sortBy, setSortBy] = useState('date-desc');
 
-    const [deletingId, setDeletingId] = useState(null);
-    const [isClearing, setIsClearing] = useState(false);
-
-    const navigate = useNavigate();
-
-
-
-    // загружаем список при монтировании
+    // для загрузки
     const {
         data: todos = [],
         isLoading,
@@ -34,73 +29,72 @@ const ToDoComponent = () => {
         {
             queryKey: ['todos'],
             queryFn: getTodos
-        });
-    
-    // удаление todo
-    const onDeleteHandler = async (idToRemove) => { 
-        // try {
-        //     setDeletingId(idToRemove);
-        //     setApiError('');
-        //     const deletedId = await deleteTodo(idToRemove);
-        //     setTodos((prev) => prev.filter(item => item.id !== deletedId));
-        // }
-        // catch (err) {
-        //     setApiError('Deleting error!');
-        //     console.error('Deleting error:', err);
-        // }
-        // finally { 
-        //     setDeletingId(null);
-        // }
+        }
+    );
+
+    const deleteMutation = useMutation({
+        mutationFn: (idToRemove) => deleteTodo(idToRemove),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['todos'] })
+    });
+
+    const clearListMutation = useMutation({
+        mutationFn: (removeList) => clearAllTodos(removeList),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['todos'] })
+    });
+
+    // очистка списка
+    const onClearList = () => { 
+        if (todos.length > 0) {
+            clearListMutation.mutate(todos);
+        }
     }
 
-    // очистка списка 
-    const onClearList = async () => { 
-        // if (todos.length === 0) return;
-        // try {
-        //     setIsClearing(true);
-        //     setApiError('');
-        //     await clearAllTodos(todos);
-        //     setTodos([]);
-        // }
-        // catch (err) {
-        //     setApiError('Error clearing list!');
-        //     console.error('Error clearing list:', err);
-        // }
-        // finally { 
-        //     setIsClearing(false);
-        // }
-    }
+    // с Optimistic UI
+    const toggleMutation = useMutation({
+        mutationFn: (updatedTodo) => updateTodo(updatedTodo.id, updatedTodo),
+        // срабатывает до отправки запроса на сервер
+        onMutate: async (updatedTodo) => { 
+            // Отменяем текущие фоновые перезагрузки списка, чтобы они не перезаписали наше оптимистичное изменение
+            await queryClient.cancelQueries({ queryKey: ['todos'] });
+
+            // Сохраняем снимок предыдущего кэша на случай ошибки
+            const previousTodos = queryClient.getQueryData(['todos']);
+
+            // Мгновенно обновляем задачу прямо в кэше React Query
+            queryClient.setQueryData(['todos'], (oldTodos = []) =>
+                oldTodos.map((todo) =>
+                    todo.id === updatedTodo.id ? updatedTodo : todo
+                )
+            );
+
+            // Возвращаем снимок в контекст (он попадет в третий аргумент onError)
+            return { previousTodos };
+        },
+        // Срабатывает, если сервер вернул ошибку
+        onError: (err, updatedTodo, context) => { 
+            // Откатываем кэш к сохраненному снимку
+            if (context?.previousTodos) { 
+                queryClient.setQueryData(['todos'], context.previousTodos);
+            }
+            console.error('Update error:', err);
+        },
+        // Срабатывает в любом случае после завершения (успех или ошибка)
+        onSettled: () => {
+            // Помечаем кэш устаревшим, чтобы подтянуть актуальные данные с сервера
+            queryClient.invalidateQueries({ queryKey: ['todos'] });
+        },
+    })
 
     // установка флажка выполнения
-    const setCompleted= async (event) => { 
-        // const id = event.target.id;
-        // const isChecked = event.target.checked;
+    const setCompleted= (event) => { 
+        const id = event.target.id;
+        const isChecked = event.target.checked;
 
-        // // Находим полную задачу в текущем списке, чтобы не потерять name, description и creationDate
-        // const targetTodo = todos.find((todo) => todo.id === id);
-        // if (!targetTodo) return;
+        // Находим полную задачу в текущем списке, чтобы не потерять name, description и creationDate
+        const targetTodo = todos.find((todo) => todo.id === id);
+        if (!targetTodo) return;
 
-        // // Оптимистично обновляем интерфейс сразу, чтобы чекбокс не «тормозил»
-        // setTodos(prevTodos => 
-        //     prevTodos.map(todo => 
-        //         todo.id === id 
-        //           ? { ...todo, completed: isChecked } // Создаем копию нужного объекта с новым значением
-        //             : todo                                          // Остальные объекты оставляем без изменений
-        //     )
-        // );
-
-        // // отправляем изменния на сервер
-        // try {
-        //     await updateTodo(id, {...targetTodo, completed: isChecked });
-        // }
-        // catch (err) { // если ошибка то откат и заполняем ошибку
-        //     setTodos((prevTodos) =>
-        //         prevTodos.map((todo) =>
-        //             todo.id === id ? { ...todo, completed: !isChecked } : todo)
-        //     );
-        //     setApiError('Failed to update todo status.');
-        //     console.error('Update error:', err);
-        // }
+        toggleMutation.mutate({ ...targetTodo, completed: isChecked });
     };
 
     // фильтрация 
@@ -120,6 +114,8 @@ const ToDoComponent = () => {
 
     // сортировочка
     const sortedTodos = sortTodos(filteredTodos, sortBy);
+    const mutationError = deleteMutation.error ||
+        clearListMutation.error || toggleMutation.error;
 
     return (
         <div className={styles.container}> 
@@ -146,8 +142,9 @@ const ToDoComponent = () => {
                 disabled={isLoading}
             /> 
                
-            {/* ошибка api */}
+            {/* ошибки api */}
             {isError && <p className={styles.error}>Loading error:{error.message}</p>}
+            {mutationError && <p className={styles.error}>{mutationError.message}</p>}
 
             {/* список задач */}
             {isLoading ? (
@@ -166,8 +163,8 @@ const ToDoComponent = () => {
                                 /> 
                                 <Button className={styles.deleteButton}
                                     text="🗑️"
-                                    disabled={deletingId === item.id}
-                                    onClick={() => onDeleteHandler(item.id)}
+                                    disabled={deleteMutation.isPending && deleteMutation.variables === item.id}
+                                    onClick={() => deleteMutation.mutate(item.id)}
                                     title="Delete"
                                 />
                         </TodoItem>
@@ -183,8 +180,8 @@ const ToDoComponent = () => {
             {/* кнопка очистки */}
             <Button className={styles.button}
                 onClick={onClearList}
-                text={isClearing?"Clearing...":"Clear list"}
-                disabled={isClearing || todos.length === 0}
+                text={clearListMutation.isPending?"Clearing...":"Clear list"}
+                disabled={clearListMutation.isPending || todos.length === 0}
             />     
         </div>
 

@@ -1,31 +1,34 @@
-# 📝 React Todo App (REST API & Routing)
+# 📝 React Todo App (REST API, Routing & TanStack Query)
 
-A modern, multi-page Single Page Application (SPA) for task management built with **React** and **React Router**, featuring **REST API** integration, debounced live search, multi-criteria sorting, and Light/Dark theme support.
+A modern, multi-page Single Page Application (SPA) for task management built with **React**, **React Router**, and **TanStack Query (React Query)**, featuring smart server-state caching, optimistic UI updates, debounced live search, multi-criteria sorting, and Light/Dark theme support.
 
 ---
 
 ## ✨ Features
 
+- **Server State & Caching (`TanStack Query v5`):**
+  - Automatic data fetching, background synchronization, and smart caching via `useQuery` (`staleTime` configuration for instant navigation between routes).
+  - Declarative mutations (`useMutation`) with automatic cache invalidation (`invalidateQueries`).
+  - **Optimistic UI Updates:** Instant checkbox toggling via `onMutate` cache manipulation with automatic snapshot rollback (`onError`) if a network request fails.
 - **Multi-Page Navigation (`React Router v7`):**
   - `/` — Welcome home page with quick navigation.
   - `/tasks` — Main task dashboard with filtering, sorting, and bulk actions.
   - `/tasks/new` & `/tasks/:id/edit` — Dedicated routes for creating and editing tasks with URL parameter handling (`useParams`) and programmatic navigation (`useNavigate`).
   - `/about` — Project overview and tech stack details.
-- **Full CRUD via REST API:** Create, read, update, toggle completion status, and delete tasks asynchronously using **Axios**.
-- **Optimistic UI Updates:** Instant checkbox toggling with automatic state rollback in case of network errors.
 - **Reusable Form (`TodoForm`):** A single controlled form component handling both task creation and editing with input validation and pre-filled fields.
 - **Filtering & Live Search (`FilterBar`):**
   - Filter by status: _All_, _Active_, _Completed_.
   - Case-insensitive live search powered by `lodash/debounce` (250ms delay) with timer cleanup on unmount.
-- **Multi-Criteria Sorting:** Sort tasks by creation date (Newest / Oldest) or alphabetically by name (A–Z / Z–A) without mutating React state.
+- **Multi-Criteria Sorting:** Sort tasks by creation date (Newest / Oldest) or alphabetically by name (A–Z / Z–A) without mutating cached state.
 - **Light & Dark Theme (`useTheme`):** Automatically detects the OS color scheme on first visit, toggles themes seamlessly across the entire layout via CSS Custom Properties, and persists user preference in `localStorage`.
-- **Request Guards:** Prevents duplicate API calls by disabling inputs and action buttons while network requests are in flight (`isSubmitting`, `deletingId`, `isClearing`).
+- **Request Guards:** Prevents duplicate API calls by disabling inputs and action buttons using mutation pending states (`isPending` and `variables`).
 
 ---
 
 ## 🛠 Tech Stack
 
-- **Frontend:** React (Hooks: `useState`, `useEffect`, `useMemo`, custom hooks)
+- **Frontend:** React (Hooks: `useState`, `useMemo`, custom hooks)
+- **Data Fetching & Caching:** TanStack Query (`@tanstack/react-query`)
 - **Routing:** React Router v7 (`BrowserRouter`, `Routes`, `Route`, `NavLink`, `Outlet`, `useParams`, `useNavigate`)
 - **HTTP Client:** Axios (configured `axiosInstance` with `.env` support)
 - **Styling:** SCSS Modules (`.module.scss`) + Native CSS Variables (`variables.css`)
@@ -61,7 +64,7 @@ src/
 │   ├── utils/               # Date formatting and sorting helpers
 │   ├── ToDoComponent.jsx
 │   └── ToDoComponent.module.scss
-├── App.js                   # Route definitions
+├── App.js                   # QueryClientProvider & Route definitions
 └── index.js                 # App entry point with BrowserRouter
 ```
 
@@ -92,10 +95,10 @@ Make sure your API server is running and serves `/todos` with objects matching t
 ```json
 {
   "id": "1",
-  "name": "Learn React Router",
-  "description": "Implement nested routes and dynamic parameters",
+  "name": "Learn TanStack Query",
+  "description": "Implement caching and optimistic UI updates",
   "completed": false,
-  "creationDate": "2026-11-28T19:00:00.000Z"
+  "creationDate": "2026-11-29T19:00:00.000Z"
 }
 ```
 
