@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import FilterBar from './components/FilterBar/FilterBar';
 import TodoItem from './components/TodoItem/TodoItem';
 import Button from '../components/Button/Button';
@@ -7,9 +8,8 @@ import { sortTodos } from './utils/sortTodos';
 import { getTodos, deleteTodo, clearAllTodos, updateTodo } from './api/todoApi';
 import styles from './ToDoComponent.module.scss';
 
-const ToDoComponent = () => { 
-    const [todos, setTodos] = useState([]);
-
+const ToDoComponent = () => {  
+    const queryClient = useQueryClient();  
     const [filter, setFilter] = useState('all');
 
     //для живого поиска 
@@ -17,113 +17,90 @@ const ToDoComponent = () => {
     // для сортировки
     const [sortBy, setSortBy] = useState('date-desc');
 
-    const [isLoading, setIsLoading] = useState(true); // состояние загрузки
-    const [apiError, setApiError] = useState(''); // ошибка API
     const [deletingId, setDeletingId] = useState(null);
     const [isClearing, setIsClearing] = useState(false);
 
     const navigate = useNavigate();
 
+
+
     // загружаем список при монтировании
-    useEffect(() => {
-        let isMounted = true; // флаг для того если вдруг размонтируется до ответа сервера React.StrictMode
-        
-        const fetchTodos = async () => {
-            try {
-                setIsLoading(true);
-                setApiError('');
-                const data = await getTodos();
-                if (isMounted) {
-                    setTodos(data);  // результат запроса в сотояние
-                }
-            }
-            catch (err) {
-                if (isMounted) {
-                    setApiError('Cannot load todos. Check server connection.');
-                    console.error('Load error:', err)
-                }
-            }
-            finally {
-                if (isMounted) {
-                    setIsLoading(false);
-                }
-            }
-        };
-
-        fetchTodos();
-
-        //Функция очисти при размонтировании
-        return () => { 
-            isMounted = false;
-        }
-     
-    }, []);
-   
+    const {
+        data: todos = [],
+        isLoading,
+        isError,
+        error
+    } = useQuery(
+        {
+            queryKey: ['todos'],
+            queryFn: getTodos
+        });
+    
     // удаление todo
     const onDeleteHandler = async (idToRemove) => { 
-        try {
-            setDeletingId(idToRemove);
-            setApiError('');
-            const deletedId = await deleteTodo(idToRemove);
-            setTodos((prev) => prev.filter(item => item.id !== deletedId));
-        }
-        catch (err) {
-            setApiError('Deleting error!');
-            console.error('Deleting error:', err);
-        }
-        finally { 
-            setDeletingId(null);
-        }
+        // try {
+        //     setDeletingId(idToRemove);
+        //     setApiError('');
+        //     const deletedId = await deleteTodo(idToRemove);
+        //     setTodos((prev) => prev.filter(item => item.id !== deletedId));
+        // }
+        // catch (err) {
+        //     setApiError('Deleting error!');
+        //     console.error('Deleting error:', err);
+        // }
+        // finally { 
+        //     setDeletingId(null);
+        // }
     }
 
     // очистка списка 
     const onClearList = async () => { 
-        if (todos.length === 0) return;
-        try {
-            setIsClearing(true);
-            setApiError('');
-            await clearAllTodos(todos);
-            setTodos([]);
-        }
-        catch (err) {
-            setApiError('Error clearing list!');
-            console.error('Error clearing list:', err);
-        }
-        finally { 
-            setIsClearing(false);
-        }
+        // if (todos.length === 0) return;
+        // try {
+        //     setIsClearing(true);
+        //     setApiError('');
+        //     await clearAllTodos(todos);
+        //     setTodos([]);
+        // }
+        // catch (err) {
+        //     setApiError('Error clearing list!');
+        //     console.error('Error clearing list:', err);
+        // }
+        // finally { 
+        //     setIsClearing(false);
+        // }
     }
 
     // установка флажка выполнения
     const setCompleted= async (event) => { 
-        const id = event.target.id;
-        const isChecked = event.target.checked;
+        // const id = event.target.id;
+        // const isChecked = event.target.checked;
 
-        // Находим полную задачу в текущем списке, чтобы не потерять name, description и creationDate
-        const targetTodo = todos.find((todo) => todo.id === id);
-        if (!targetTodo) return;
+        // // Находим полную задачу в текущем списке, чтобы не потерять name, description и creationDate
+        // const targetTodo = todos.find((todo) => todo.id === id);
+        // if (!targetTodo) return;
 
-        // Оптимистично обновляем интерфейс сразу, чтобы чекбокс не «тормозил»
-        setTodos(prevTodos => 
-            prevTodos.map(todo => 
-                todo.id === id 
-                  ? { ...todo, completed: isChecked } // Создаем копию нужного объекта с новым значением
-                    : todo                                          // Остальные объекты оставляем без изменений
-            )
-        );
+        // // Оптимистично обновляем интерфейс сразу, чтобы чекбокс не «тормозил»
+        // setTodos(prevTodos => 
+        //     prevTodos.map(todo => 
+        //         todo.id === id 
+        //           ? { ...todo, completed: isChecked } // Создаем копию нужного объекта с новым значением
+        //             : todo                                          // Остальные объекты оставляем без изменений
+        //     )
+        // );
 
-        // отправляем изменния на сервер
-        try {
-            await updateTodo(id, {...targetTodo, completed: isChecked });
-        }
-        catch (err) { // если ошибка то откат и заполняем ошибку
-            setTodos((prevTodos) =>
-                prevTodos.map((todo) =>
-                    todo.id === id ? { ...todo, completed: !isChecked } : todo)
-            );
-            setApiError('Failed to update todo status.');
-            console.error('Update error:', err);
-        }
+        // // отправляем изменния на сервер
+        // try {
+        //     await updateTodo(id, {...targetTodo, completed: isChecked });
+        // }
+        // catch (err) { // если ошибка то откат и заполняем ошибку
+        //     setTodos((prevTodos) =>
+        //         prevTodos.map((todo) =>
+        //             todo.id === id ? { ...todo, completed: !isChecked } : todo)
+        //     );
+        //     setApiError('Failed to update todo status.');
+        //     console.error('Update error:', err);
+        // }
     };
 
     // фильтрация 
@@ -170,7 +147,7 @@ const ToDoComponent = () => {
             /> 
                
             {/* ошибка api */}
-            {apiError && <p className={styles.error}>{apiError}</p>}
+            {isError && <p className={styles.error}>Loading error:{error.message}</p>}
 
             {/* список задач */}
             {isLoading ? (

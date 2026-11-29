@@ -1,96 +1,82 @@
-import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { getTodoById, updateTodo, createTodo } from '../todo/api/todoApi';
 import TodoForm from '../todo/components/TodoForm/TodoForm';
 import styles from './PageCard.module.scss';
 
 const TaskFormPage = () => { 
     const { id } = useParams();
-
-    const [initialData, setInitialData] = useState(null);
-    const [isLoading, setIsLoading] = useState(Boolean(id));
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [apiError, setApiError] = useState('');
-
     const navigate = useNavigate();
-    
-    useEffect(() => {
-        let isMounted = true;
-        const fetchTask = async (id) => {
-            try {
-                setIsLoading(true);
-                setApiError('');
-                const data = await getTodoById(id);
-                if (isMounted) {
-                    setInitialData(data);
-                }
-            }
-            catch (err) {
-                if (isMounted) {
-                    setApiError('Error loading todo data!');
-                    console.error('Error obtain todo data:', err);
-                }
-            }
-            finally { 
-                if (isMounted) {
-                    setIsLoading(false);
-                }
-            }
-        }
+    const queryClient = useQueryClient();
 
-        if (!id) {
-           setInitialData(null);
-           setIsLoading(false);
-           return;
-        }
-        fetchTask(id);
+    const { 
+        data: initialData = null,
+        isLoading,
+        isError: isLoadError,
+        error: loadError
+    } = useQuery({
+        queryKey: ['todos', id],
+        queryFn: () => getTodoById(id),
+        enabled: Boolean(id)
+    })
 
-        return () => { 
-            isMounted = false;
-        }
-    }, [id]);
+    const handleMutationSuccess = () => { 
+        // помечаем кэш списка задач как устаревший
+        queryClient.invalidateQueries({ queryKey: ['todos'] });
+        navigate('/tasks');
+    }
 
+    // создание 
+    const createMutation = useMutation({
+        mutationFn: (newTodo) => createTodo(newTodo),
+        onSuccess: handleMutationSuccess,
+    });
+
+    // обновление
+    const updateMutation = useMutation({
+        mutationFn: ({todoId, updatedData}) => updateTodo(todoId, updatedData), 
+        onSuccess: handleMutationSuccess
+    });
+
+     
     // сохранение
-    const handleSave = async (formData) => { 
-        try {
-            setIsSubmitting(true);
-            setApiError('');
-
-            if (id) { // редактировние
-                await updateTodo(id, { ...initialData, ...formData });
-            }
-            else { // создание 
-                const newTodoPayload = {
-                    ...formData,
-                    creationDate: new Date().toISOString()
-                };
-                await createTodo(newTodoPayload);
-            }
-            navigate('/tasks'); // закрываем форму
+    const handleSave = (formData) => { 
+        if (id) { // редактирование 
+            updateMutation.mutate({
+                todoId: id,
+                updatedData: { ...initialData, ...formData }
+            });
         }
-        catch (err) {
-            setApiError(id?'Failed to update todo.':'Failed to create todo.');
-            console.error('Save error:', err);
-        }
-        finally { 
-            setIsSubmitting(false);
+        else { // создание
+            createMutation.mutate({
+                ...formData,
+                creationDate: new Date().toISOString() 
+            })
         }
     }
 
+    // Объединяем статусы загрузки и ошибок от обеих мутаций
+    const isSubmitting = createMutation.isPending || updateMutation.isPending;
+    const saveError = createMutation.error || updateMutation.error;
+
     return (
         <div className={styles.card}>
-            {apiError && !initialData && id ? (
-                <>
-                    <p>{apiError}</p>
+            {isLoadError && id ? (
+                <div>
+                    <p>Error loading todo: {loadError.message}</p>
                     <Link to="/tasks" className={styles.ctaButton}>
                         Back to tasks
                     </Link>
-                </>
+                </div>
             ) : isLoading ? (
                 <p>Loading...</p>
             ) : (
                 <>
-                   {apiError && <p style={{ color: 'var(--color-danger)' }}>{apiError}</p>}
+                    {saveError && (
+                        <p style={{ color: 'var(--color-danger)' }}>
+                            Failed to save todo: {saveError.message}
+                        </p>
+                    )}
                     <TodoForm
                         initialData={initialData}
                         onSubmit={handleSave}
@@ -98,10 +84,9 @@ const TaskFormPage = () => {
                         isSubmitting={isSubmitting}
                     />
                 </>
-        )}
-    </div>
-);
-
+            )}
+        </div>
+    );
 }
 
 export default TaskFormPage;
