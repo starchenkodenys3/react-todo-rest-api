@@ -75,8 +75,8 @@ src/
 ### 1. Clone the repository & install dependencies
 
 ```bash
-git clone <your-repository-url>
-cd <project-folder>
+git clone https://github.com/starchenkodenys3/react-todo-rest-api.git
+cd react-todo-rest-api
 npm install
 ```
 
